@@ -1,0 +1,38 @@
+{
+ "items": [
+  {
+   "question": "Did the program /tmp/evil.sh ever run?",
+   "time": "2026-12-30T17:16:17Z",
+   "first_event": 0,
+   "answer": "No, /tmp/evil.sh never ran in the recorded evidence. Root's cron job tried to start it every minute: 12 times on 2026-11-25 (19:20 to 19:31) and 5 times on 2026-11-26 (18:27 to 18:31). All 17 tries failed with exit=-2, which means \"file not found\". The journal lines \"CMD (/tmp/evil.sh)\" only show that cron started a shell for the job, not that the script ran. The cron job was still active at the last boot, so it should be removed: if someone creates that file, it would run as root.",
+   "proven": true,
+   "evidence": [
+    {
+     "quote": "2026-11-25T19:20:01Z | execve success=no exit=-2 key=exec_trace exe=/usr/bin/dash pid=4565 ppid=4564 auid=0 uid=0 euid=0 tty=(none) | cmd: /bin/sh -c /tmp/evil.sh | paths: /tmp/evil.sh(UNKNOWN,mode=-)",
+     "tool": "audit_search",
+     "args": {
+      "contains": "evil"
+     }
+    },
+    {
+     "quote": "2026-11-26T18:31:01Z | execve success=no exit=-2 key=exec_trace exe=/usr/bin/dash pid=4389 ppid=4388 auid=0 uid=0 euid=0 tty=(none) | cmd: /bin/sh -c /tmp/evil.sh | paths: /tmp/evil.sh(UNKNOWN,mode=-)",
+     "tool": "audit_search",
+     "args": {
+      "contains": "evil"
+     }
+    },
+    {
+     "quote": "2026-11-25T19:20:01+00:00 elafi CRON[4564]: (root) CMD (/tmp/evil.sh)",
+     "tool": "journal_search",
+     "args": {
+      "contains": "evil"
+     }
+    }
+   ]
+  }
+ ],
+ "state": "done",
+ "note": "",
+ "pid": 5002,
+ "session": "21219b04-8f55-4015-861f-7031eb2c27f7"
+}

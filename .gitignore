@@ -1,0 +1,11 @@
+__pycache__/
+cache/
+agent-dfir-submission.zip
+runs/*/outputs/
+runs/*/chat/*
+!runs/*/chat/chat.json
+runs/*/stream_*.jsonl
+runs/*/stderr_*.txt
+runs/*/mcp_*.json
+runs/*/app_log.txt
+runs/*/empty/

@@ -1,0 +1,33 @@
+{
+ "note": "Development case: the agent was improved after looking at its mistakes on this same case. A fair score needs a new attack.",
+ "strict": [
+  "T1033",
+  "T1057",
+  "T1098.004",
+  "T1136.001",
+  "T1053.003",
+  "T1548.001",
+  "T1070.006",
+  "T1070.003"
+ ],
+ "extra": [
+  "T1059.001",
+  "T1105",
+  "T1082",
+  "T1074.001"
+ ],
+ "names": {
+  "T1033": "See which user is connected",
+  "T1057": "List running programs",
+  "T1098.004": "Rewrite the SSH keys file",
+  "T1136.001": "Create a local user",
+  "T1053.003": "Add a cron job",
+  "T1548.001": "Give root rights to a program (setuid)",
+  "T1070.006": "Change the date of a file",
+  "T1070.003": "Clear the command history",
+  "T1059.001": "Use PowerShell",
+  "T1105": "Download a tool",
+  "T1082": "Read the system version",
+  "T1074.001": "Save data in a temporary file"
+ }
+}

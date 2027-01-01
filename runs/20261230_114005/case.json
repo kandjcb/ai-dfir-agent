@@ -1,0 +1,703 @@
+{
+ "leads": [
+  {
+   "id": "L1",
+   "question": "What did the root PowerShell session (19:16:36 to ~19:24:40) execute, step by step?",
+   "why": "sudo pwsh was started from kacim's terminal and evil_user was created inside that session.",
+   "by": "investigator",
+   "status": "confirmed",
+   "opened_after": "C013",
+   "conclusion": "Order: 19:16:36 root pwsh; 19:19:10 authorized_keys rewritten; 19:19:41 root crontab; 19:20:03 setuid /tmp/hello; 19:20:50 touch to 1970; 19:21:01 root bash history deleted; 19:23:04 users/w/who; 19:23:10 ps to loot.txt; 19:23:28 evil_user; 19:23:41 history overwritten; 19:24:36 session closed. The repeated hostname, whoami, id, ip, sed and cut calls come from the framework itself.",
+   "calls": [
+    "C014",
+    "C015",
+    "C017",
+    "C036",
+    "C073"
+   ]
+  },
+  {
+   "id": "L2",
+   "question": "Who created evil_user, how, and does the account have privileges or a password? Was it used?",
+   "why": "/etc/passwd line 58 shows evil_user uid 995 with /bin/bash.",
+   "by": "investigator",
+   "status": "confirmed",
+   "opened_after": "C013",
+   "conclusion": "Created by useradd (pid 4704), a child of root pwsh 4421, login user kacim. The password is locked (!). It is not in the sudo group, there is no sudoers.d entry and no home folder. No audit event shows that the account was used.",
+   "calls": [
+    "C004",
+    "C026",
+    "C027",
+    "C029",
+    "C095",
+    "C058"
+   ]
+  },
+  {
+   "id": "L3",
+   "question": "Is the evidence sound? Boots after the incident, wiped logs or histories, time gaps.",
+   "why": "/root/.bash_history is 1 byte with mtime 19:23:41, and there is a boot on 2026-11-26 after the RAM image.",
+   "by": "investigator",
+   "status": "confirmed",
+   "opened_after": "C013",
+   "conclusion": "Usable, with limits. auditd, journal, syslog and auth.log agree and were not wiped (search_text gave false negatives on auth.log.1 and syslog.1, file_strings shows the lines). The host stopped uncleanly before the 19:09 boot. It was powered off at 19:31 and booted again on 2026-11-26 18:26-18:32, after the RAM image. That boot emptied /tmp and changed files, so the disk is not the state of the incident. Root's bash history is lost. RAM: malfind and lsmod failed (two failed calls) and linux.bash gave no rows, so injected code cannot be excluded. The checks for hidden modules, module differences, tty and netfilter hooks were clean.",
+   "calls": [
+    "C020",
+    "C075",
+    "C076",
+    "C078",
+    "C022",
+    "C036",
+    "C010",
+    "C038",
+    "C049",
+    "C050",
+    "C081"
+   ]
+  },
+  {
+   "id": "L4",
+   "question": "Did somebody enter from the network (SSH enabled at 18:55), or was it all from the local desktop session?",
+   "why": "systemctl enable --now ssh ran at 18:55:19, and 2FA for SSH was disabled on 2026-11-20.",
+   "by": "investigator",
+   "status": "confirmed",
+   "opened_after": "C013",
+   "conclusion": "The attack session was local. pwsh came from bash 3702 on pts/0, child of gnome-terminal, after the desktop login at 19:10. The SSH logins at 18:58 from 192.168.118.238 used kacim's key, ran auditctl and avml, and ended before the 19:09 boot. There was no SSH login after that boot, and RAM shows no open SSH connection. The logs cannot show which person used the kacim desktop.",
+   "calls": [
+    "C005",
+    "C014",
+    "C018",
+    "C046",
+    "C047",
+    "C074"
+   ]
+  },
+  {
+   "id": "L5",
+   "question": "Are the manual commands at 19:11-19:12 (whoami, id, hostname, uname, ps, ls /etc, os-release) part of the attack?",
+   "why": "They ran in the same terminal (bash 3702) that started root pwsh four minutes later.",
+   "by": "investigator",
+   "status": "cannot_tell",
+   "opened_after": "C096",
+   "conclusion": "kacim typed them by hand, without root, in the same terminal, before the attack session. They are ordinary commands and nothing was saved. The same person probably typed them, but the logs do not show a hostile purpose. Not reported as a finding.",
+   "calls": [
+    "C018",
+    "C016"
+   ]
+  },
+  {
+   "id": "L6",
+   "question": "Was disabling the SSH second factor on 2026-11-20 and enabling SSH on 2026-11-25 done by an attacker?",
+   "why": "It weakens SSH access. A key was added for kacim one minute later.",
+   "by": "investigator",
+   "status": "cannot_tell",
+   "opened_after": "C096",
+   "conclusion": "kacim did it with sudo on the local terminal, after his own SSH logins failed because no 2FA secret was configured. He made backup copies first, then logged in from 192.168.118.238 and a key was added. Later SSH sessions with this key ran auditctl and avml. This fits the owner's own setup, but the logs cannot prove who it was. Not reported as a finding. The key and the disabled 2FA should be checked with the owner.",
+   "calls": [
+    "C012",
+    "C075",
+    "C018",
+    "C031",
+    "C070",
+    "C071"
+   ]
+  },
+  {
+   "id": "L7",
+   "question": "Was the test framework module installed on 2026-11-13 by running a remote script in memory, and should F10 or a new finding say so? Look at 2026-11-13 11:10:49 (sudo snap install powershell), 11:14:11 (sudo pwsh, pid 4557), 11:19:39 (powershell-yaml module) and 11:53:50 (framework module files in /root).",
+   "why": "ConsoleHost_history.txt lines 1, 2 and 4 show IEX (IWR 'https://raw.githubusercontent.com/...') and the install command. The module .psd1 in /root has ctime 2026-11-13T11:53:50. The journal shows kacim's sudo commands and several network errors in pid 4557 (C105, C128, C134, C135). The history lines have no times, so the link to 2026-11-13 comes from the file times. F9 and F10 mention only the zip of 2026-11-19. This changes the start of the preparation.",
+   "by": "reviewer",
+   "status": "confirmed",
+   "opened_after": "C139",
+   "conclusion": "Yes. The reviewer is right. On 2026-11-13 kacim installed PowerShell (11:10:49) and started it as root (11:14:11, pid 4557). The first saved history line runs a remote GitHub install script in memory (IEX of IWR). The history folder was created at 11:18:52. Framework code is loaded in pid 4557 at 11:19:39, so the first install worked then. Downloads failed at 11:24:58, 11:39:43, 11:52:06 and 11:53:15. The module files now on disk have ctime 11:53:50, which fits a repeated install with -Force (the installer deletes the old folder). The history has no times, so the link of the exact lines to this day is a strong inference. It is the same technique as the zip download, so I updated F10 (T1105) and F9 and did not add a new finding.",
+   "calls": [
+    "C140",
+    "C142",
+    "C143",
+    "C151",
+    "C159",
+    "C161"
+   ]
+  },
+  {
+   "id": "L8",
+   "question": "What did the test runs at about 19:18:44, 19:18:58 and 19:19:27 UTC on 2026-11-25 do? Did they fail, not apply to Linux, or act inside the pwsh process?",
+   "why": "ConsoleHost_history.txt lines 21 to 42 hold 12 test runs without -GetPrerequisites, but only 9 have a visible action. Matching the history order with the hostname/whoami/id groups in audit, the three without action are line 21 (test 1, 19:18:44), line 23 (test 2, 19:18:58) and line 27 (test 4, 19:19:27). This matching is my inference. Audit shows no other child of pid 4421 there, and the file timeline shows no matching file change (C097, C105, C111, C137). L1 says \"step by step\" but does not mention them. F6 calls 19:19:10 the first action.",
+   "by": "reviewer",
+   "status": "confirmed",
+   "opened_after": "C139",
+   "conclusion": "The three runs executed no test command. The framework source shows that every test command is started as a separate program (sh, bash or pwsh), so a test does not act inside the pwsh process. After each executed test the logger calls ip, sed and cut. Audit shows exactly nine ip calls, one after each of the nine visible actions, and none at 19:18:44, 19:18:58 or 19:19:27. Audit also shows no other child of pid 4421 there, and no matching file change. The source skips tests that are not for Linux, that need cmd.exe or that are manual. A skipped test is the best explanation, but the exact reason is not recorded in the evidence I could read. The match of history lines to times is an inference from their order. No technique is reported for these three runs.",
+   "calls": [
+    "C140",
+    "C144",
+    "C145",
+    "C153",
+    "C155",
+    "C160",
+    "C162"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "id": "F1",
+   "title": "Root cron job runs /tmp/evil.sh every minute (persistence)",
+   "what_happened": "At 19:19:41 the root PowerShell session (pid 4421) started a shell. The shell wrote \"* * * * * /tmp/evil.sh\" to /tmp/persistevil and installed it as root's crontab. Cron then tried to run /tmp/evil.sh as root every minute from 19:20:01. The job is still on the disk and ran again after the boot on 2026-11-26. Every start failed, because /tmp/evil.sh does not exist (exit=-2). The persistence is installed, but the payload never ran. Any user who can create /tmp/evil.sh would get root.",
+   "time_utc": "2026-11-25T19:19:41",
+   "confidence": "high",
+   "innocent_explanation": "An administrator can install a root cron job. I drop this: the names are persistevil and evil.sh, the target is in /tmp, and it replaced the crontab from an attack-test session. An authorised test is possible, but the technique was really executed.",
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: sh -c crontab -l > /tmp/notevil; echo \"* * * * * /tmp/evil.sh\" > /tmp/persistevil && crontab /tmp/persistevil"
+    },
+    {
+     "call_id": "C025",
+     "quote": "* * * * * /tmp/evil.sh"
+    },
+    {
+     "call_id": "C035",
+     "quote": "crontab[4549]: (root) REPLACE (root)"
+    },
+    {
+     "call_id": "C019",
+     "quote": "2026-11-26T18:31:01Z | execve success=no exit=-2 key=exec_trace exe=/usr/bin/dash pid=4389 ppid=4388 auid=0 uid=0 euid=0 tty=(none) | cmd: /bin/sh -c /tmp/evil.sh"
+    }
+   ],
+   "technique_id": "T1053.003",
+   "technique_name": "Cron",
+   "status": "confirmed",
+   "review": {
+    "verdict": "confirm",
+    "reason": "Audit shows pid 4546 (parent 4421) writing persistevil, and pid 4549 installing it at 19:19:41. The root crontab on disk holds the line. Every start I saw from 19:20:01 to 19:31:01 and after the boot on 2026-11-26 ends with exit=-2 on /tmp/evil.sh. So the persistence is installed, but the payload never ran. /tmp/notevil is 0 bytes in RAM, so no older root crontab was saved there. T1053.003 is right.",
+    "calls": [
+     "C097",
+     "C103",
+     "C108",
+     "C114",
+     "C117"
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "title": "Local account evil_user created",
+   "what_happened": "At 19:23:28 the root PowerShell session ran useradd and created evil_user with UID 995, group 100 and shell /bin/bash. The account is still in /etc/passwd. Its password field is \"!\", so password login is locked. It is not in the sudo group and has no home folder. No log shows that it was used.",
+   "time_utc": "2026-11-25T19:23:28",
+   "confidence": "high",
+   "innocent_explanation": "Package installs also create system accounts. I drop this: the command came from the attack session, the comment is evil_account, and a service account does not need /bin/bash.",
+   "evidence": [
+    {
+     "call_id": "C015",
+     "quote": "cmd: useradd -M -N -r -s /bin/bash -c evil_account evil_user"
+    },
+    {
+     "call_id": "C004",
+     "quote": "evil_user:x:995:100:evil_account:/home/evil_user:/bin/bash"
+    },
+    {
+     "call_id": "C035",
+     "quote": "useradd[4704]: new user: name=evil_user, UID=995, GID=100, home=/home/evil_user, shell=/bin/bash, from=/dev/pts/1"
+    },
+    {
+     "call_id": "C027",
+     "quote": "evil_user:!:20782::::::"
+    }
+   ],
+   "technique_id": "T1136.001",
+   "technique_name": "Local Account",
+   "status": "confirmed",
+   "review": {
+    "verdict": "confirm",
+    "reason": "useradd pid 4704 is a child of root pwsh 4421. The ADD_USER audit record says res=success at 19:23:28, and the journal agrees. passwd and shadow both hold the account, with password field \"!\". A search of /etc finds evil_user only in passwd and shadow, so no group or sudoers entry names it. T1136.001 is right.",
+    "calls": [
+     "C099",
+     "C104",
+     "C107",
+     "C121"
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "title": "Setuid-root program /tmp/hello built and executed",
+   "what_happened": "At 19:20:03 the root session copied hello.c to /tmp and compiled it. It gave /tmp/hello to root, set the setuid bit and ran it. The file existed in RAM with mode -rwsr-xr-x. It is no longer on the disk, because /tmp was emptied at the next boot. The program was started by root, so no real gain of rights is shown.",
+   "time_utc": "2026-11-25T19:20:03",
+   "confidence": "high",
+   "innocent_explanation": "A developer can compile a hello program. I drop this: a developer does not need a setuid-root file in /tmp, and the same session installed evil.sh and evil_user.",
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: chmod u+s /tmp/hello"
+    },
+    {
+     "call_id": "C017",
+     "quote": "cmd: /tmp/hello | paths: /tmp/hello(NORMAL,mode=0104755)"
+    },
+    {
+     "call_id": "C036",
+     "quote": "-rwsr-xr-x\t2026-11-25 19:20:03.000000 UTC\t2026-11-25 19:20:03.000000 UTC\t2026-11-25 19:20:03.000000 UTC\t/tmp/hello\t16000"
+    }
+   ],
+   "technique_id": "T1548.001",
+   "technique_name": "Setuid and Setgid",
+   "status": "confirmed",
+   "review": {
+    "verdict": "confirm",
+    "reason": "Audit shows cp, chown, make, chmod u+s and the start of /tmp/hello at 19:20:03. The file has mode 0104755 when it starts. RAM shows the same setuid file, 16000 bytes. The program was started by root, so the finding is right that no gain of rights is shown. T1548.001 is right.",
+    "calls": [
+     "C098",
+     "C108"
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "title": "Root's bash history deleted and overwritten",
+   "what_happened": "At 19:21:01 the root session deleted /root/.bash_history. At 19:23:41 it wrote an empty line into the same file. The file now has 1 byte. The old content is lost. The PowerShell history, auditd and the journal were not cleaned, so the actions can still be seen.",
+   "time_utc": "2026-11-25T19:21:01",
+   "confidence": "high",
+   "innocent_explanation": "A user can clean a history for privacy. I drop this: it was done twice, with two methods, inside the attack session.",
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: rm /root/.bash_history"
+    },
+    {
+     "call_id": "C015",
+     "quote": "cmd: sh -c echo \"\" > ~/.bash_history"
+    },
+    {
+     "call_id": "C003",
+     "quote": "size=1 mtime=2026-11-25T19:23:41Z ctime=2026-11-25T19:23:41Z /root/.bash_history"
+    }
+   ],
+   "technique_id": "T1070.003",
+   "technique_name": "Clear Command History",
+   "status": "confirmed",
+   "review": {
+    "verdict": "confirm",
+    "reason": "rm ran at 19:21:01 and the echo at 19:23:41, both from session 4421. The file is 1 byte with time 19:23:41. The /root folder time is also 19:23:41, which fits a file created again after the delete. Limit: audit records only the start of rm, and nothing shows what the old file contained. \"The old content is lost\" is a fair inference, not a direct proof. T1070.003 is right.",
+    "calls": [
+     "C098",
+     "C099",
+     "C108",
+     "C111"
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "title": "File time set back to 1970-01-01 with touch",
+   "what_happened": "At 19:20:50 the root session used touch to set the modification time of a file in /tmp to 1970-01-01 00:00. RAM shows this false modification time, while the change time is still 2026-11-25 19:20:50. The file was empty (size 0). Only this one test file is shown to be changed.",
+   "time_utc": "2026-11-25T19:20:50",
+   "confidence": "high",
+   "innocent_explanation": "Build tools and archives can set old times. I drop this: touch was started by the attack session (parent pid 4421) with a fixed 1970 date, and no build or archive tool was involved.",
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: touch -m -t 197001010000.00 /tmp/"
+    },
+    {
+     "call_id": "C036",
+     "quote": "2026-11-25 19:20:50.000000 UTC\t1970-01-01 00:00:00.000000 UTC\t2026-11-25 19:20:50.000000 UTC\t/tmp/"
+    }
+   ],
+   "technique_id": "T1070.006",
+   "technique_name": "Timestomp",
+   "status": "confirmed",
+   "versions": [
+    {
+     "id": "F5",
+     "title": "File time set back to 1970-01-01 with touch",
+     "what_happened": "At 19:20:50 the root session used touch to set the modification time of a file in /tmp to 1970-01-01 00:00. RAM shows this false modification time, while the change time is still 2026-11-25 19:20:50. The file was empty (size 0). Only this one test file is shown to be changed.",
+     "time_utc": "2026-11-25T19:20:50",
+     "confidence": "high",
+     "innocent_explanation": "Build tools and archives can set old times. I drop this: touch was called by hand from the attack session with a fixed 1970 date.",
+     "evidence": [
+      {
+       "call_id": "C017",
+       "quote": "cmd: touch -m -t 197001010000.00 /tmp/"
+      },
+      {
+       "call_id": "C036",
+       "quote": "2026-11-25 19:20:50.000000 UTC\t1970-01-01 00:00:00.000000 UTC\t2026-11-25 19:20:50.000000 UTC\t/tmp/"
+      }
+     ],
+     "technique_id": "T1070.006",
+     "technique_name": "Timestomp",
+     "status": "submitted"
+    }
+   ],
+   "review": {
+    "verdict": "confirm",
+    "reason": "touch pid 4610 comes from session 4421. RAM shows mtime 1970-01-01 and ctime 2026-11-25 19:20:50, so the change worked. Note: the file is empty, and its inode 526240 lies between hello.c (19:20:03) and loot.txt (19:23:10). So touch very likely created this file itself. No sign that the time of an existing file was hidden. T1070.006 is right.",
+    "calls": [
+     "C098",
+     "C108"
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "title": "Root's SSH authorized_keys file rewritten (no key added)",
+   "what_happened": "At 19:19:10 the root session read /root/.ssh/authorized_keys and wrote the same content back. The write happened: the file time is 19:19:10 on the disk and in RAM. The file has only 1 byte, an empty line. So no attacker key was added, and it gives no SSH access now. The command keeps existing text, so the file was very likely empty before.",
+   "time_utc": "2026-11-25T19:19:10",
+   "confidence": "high",
+   "innocent_explanation": "An administrator may edit this file to manage keys. I drop this: reading a key file and writing back the same text has no administrative use, and it was the first test of the attack session that executed a command. Two earlier test runs (19:18:44 and 19:18:58) started no command.",
+   "evidence": [
+    {
+     "call_id": "C144",
+     "quote": "echo \"$ssh_authorized_keys\" > ~/.ssh/authorized_keys; fi;"
+    },
+    {
+     "call_id": "C145",
+     "quote": "2026-11-25T19:19:10Z mtime -rw-r--r-- size=1 /root/.ssh/authorized_keys"
+    },
+    {
+     "call_id": "C036",
+     "quote": "2026-11-25 19:19:10.000000 UTC\t/root/.ssh/authorized_keys\t1"
+    }
+   ],
+   "technique_id": "T1098.004",
+   "technique_name": "SSH Authorized Keys",
+   "status": "confirmed",
+   "versions": [
+    {
+     "id": "F6",
+     "title": "Root's SSH authorized_keys file rewritten (no key added)",
+     "what_happened": "At 19:19:10 the root session read /root/.ssh/authorized_keys and wrote the same content back. The write happened: the file time is 19:19:10 on the disk and in RAM. The file has only 1 byte, an empty line. So no attacker key was added, and it gives no SSH access now. The command keeps existing text, so the file was very likely empty before.",
+     "time_utc": "2026-11-25T19:19:10",
+     "confidence": "high",
+     "innocent_explanation": "An administrator may edit this file to manage keys. I drop this: reading a key file and writing back the same text has no administrative use, and it was the first action of the attack session.",
+     "evidence": [
+      {
+       "call_id": "C014",
+       "quote": "echo \"$ssh_authorized_keys\" > ~/.ssh/authorized_keys; fi;"
+      },
+      {
+       "call_id": "C030",
+       "quote": "size=1 mtime=2026-11-25T19:19:10Z ctime=2026-11-25T19:19:10Z /root/.ssh/authorized_keys"
+      },
+      {
+       "call_id": "C036",
+       "quote": "2026-11-25 19:19:10.000000 UTC\t/root/.ssh/authorized_keys\t1"
+      }
+     ],
+     "technique_id": "T1098.004",
+     "technique_name": "SSH Authorized Keys",
+     "status": "confirmed",
+     "review": {
+      "verdict": "confirm",
+      "reason": "The shell command and the cat are in audit at 19:19:10. The file on disk is one newline byte (0a) with the same time, so the write worked and no key was added. T1098.004 fits the attempted technique, but no access was gained. One detail to correct: \"first action of the attack session\" should be \"first visible action\". The framework was already called at 19:18:44 and 19:18:58, and those two calls match test commands in the history. See my lead on test runs without a visible action.",
+      "calls": [
+       "C097",
+       "C105",
+       "C108",
+       "C126"
+      ]
+     }
+    }
+   ],
+   "review": {
+    "verdict": "confirm",
+    "reason": "sh pid 4522, child of root pwsh 4421, ran the read-and-write-back command at 19:19:10. The write worked: mtime and ctime are 19:19:10 on disk, and RAM shows the same time. The file is 1 byte (0a), so no key was added and it gives no access. The command keeps old text, so \"very likely empty before\" is a fair inference, not a direct proof. The new sentence also holds: at 19:18:44 and 19:18:58 only hostname, whoami and id ran, so this was the first test that executed a command. T1098.004 fits as the technique tried, but there is no working persistence.",
+    "calls": [
+     "C164",
+     "C165",
+     "C166",
+     "C167",
+     "C175"
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "title": "Process list collected into /tmp/loot.txt",
+   "what_happened": "At 19:23:10 the root session ran ps and ps aux and saved the output in /tmp/loot.txt. The file was still in RAM with 38839 bytes. It is gone from the disk after the next boot. I found no sign that it was sent out.",
+   "time_utc": "2026-11-25T19:23:10",
+   "confidence": "high",
+   "innocent_explanation": "Administrators use ps every day. I drop this: the output went to a file named loot.txt from the attack session.",
+   "evidence": [
+    {
+     "call_id": "C015",
+     "quote": "cmd: sh -c ps >> /tmp/loot.txt; ps aux >> /tmp/loot.txt"
+    },
+    {
+     "call_id": "C036",
+     "quote": "2026-11-25 19:23:10.000000 UTC\t/tmp/loot.txt\t38839"
+    }
+   ],
+   "technique_id": "T1057",
+   "technique_name": "Process Discovery",
+   "status": "confirmed",
+   "review": {
+    "verdict": "confirm",
+    "reason": "sh pid 4691 from session 4421 ran ps and ps aux with output to /tmp/loot.txt at 19:23:10. RAM shows the file with 38839 bytes, so the collection worked. T1057 is the right main technique.",
+    "calls": [
+     "C099",
+     "C108"
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "title": "Logged-in users listed with users, w and who",
+   "what_happened": "At 19:23:04 the root session ran users, w and who in one shell command. This shows who is logged in on the host. All three programs started without error.",
+   "time_utc": "2026-11-25T19:23:04",
+   "confidence": "medium",
+   "innocent_explanation": "These are normal administrator commands. I drop this, because the parent is the attack session (ppid 4421) and the next step wrote loot.txt six seconds later. Only auditd shows it, so the confidence is medium.",
+   "evidence": [
+    {
+     "call_id": "C015",
+     "quote": "ppid=4421 auid=1000 uid=0 euid=0 tty=pts1 | cmd: sh -c users; w; who"
+    },
+    {
+     "call_id": "C015",
+     "quote": "cmd: users | paths: /usr/bin/users(NORMAL,mode=0100755)"
+    }
+   ],
+   "technique_id": "T1033",
+   "technique_name": "System Owner/User Discovery",
+   "status": "confirmed",
+   "review": {
+    "verdict": "confirm",
+    "reason": "sh pid 4678 from session 4421 started users, w and who at 19:23:04. All three starts have success=yes. T1033 is right. Medium confidence is fair, because only audit shows it.",
+    "calls": [
+     "C099",
+     "C138"
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "title": "Attack-test module run from a root PowerShell session",
+   "what_happened": "At 19:16:36 the user kacim started PowerShell as root with sudo, from the local desktop terminal. The session (pid 4421) loaded a test framework module from /root and ran numbered tests. The history holds 12 test runs. Nine of them really executed a command, from 19:19:10 to 19:23:41. The other three (about 19:18:44, 19:18:58 and 19:19:27) started no command. The session was closed at 19:24:36. This process started all the attack actions of the evening. The module was installed on 2026-11-13 and the test definitions were downloaded on 2026-11-19, both from earlier root PowerShell sessions.",
+   "time_utc": "2026-11-25T19:16:36",
+   "confidence": "high",
+   "innocent_explanation": "PowerShell on Linux can be used for normal administration. I drop this: the history shows a module with numbered tests, and its child processes created evil_user and the evil.sh cron job. An authorised security test by the owner is quite possible, but the logs cannot prove permission.",
+   "evidence": [
+    {
+     "call_id": "C144",
+     "quote": "exe=/snap/powershell/456/opt/powershell/pwsh pid=4421 ppid=4420 auid=1000 uid=0 euid=0 tty=pts1"
+    },
+    {
+     "call_id": "C146",
+     "quote": "kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/snap/bin/pwsh"
+    },
+    {
+     "call_id": "C140",
+     "quote": "-TestNumbers 1 -GetPrerequisites"
+    },
+    {
+     "call_id": "C162",
+     "quote": "cmd: bash -c useradd -M -N -r -s /bin/bash -c evil_account evil_user"
+    }
+   ],
+   "technique_id": "T1059.001",
+   "technique_name": "PowerShell",
+   "status": "confirmed",
+   "versions": [
+    {
+     "id": "F9",
+     "title": "Attack-test module run from a root PowerShell session",
+     "what_happened": "At 19:16:36 the user kacim started PowerShell as root with sudo, from the local desktop terminal. The session loaded a test framework module from /root and ran numbered tests until 19:24:36. This process (pid 4421) is the parent of all other actions in this case.",
+     "time_utc": "2026-11-25T19:16:36",
+     "confidence": "high",
+     "innocent_explanation": "PowerShell on Linux can be used for normal administration. I drop this: the history shows a module with numbered tests, and its child processes created evil_user and the evil.sh cron job. An authorised security test by the owner is quite possible, but the logs cannot prove permission.",
+     "evidence": [
+      {
+       "call_id": "C014",
+       "quote": "exe=/snap/powershell/456/opt/powershell/pwsh pid=4421 ppid=4420 auid=1000 uid=0 euid=0 tty=pts1"
+      },
+      {
+       "call_id": "C032",
+       "quote": "kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/snap/bin/pwsh"
+      },
+      {
+       "call_id": "C006",
+       "quote": "-TestNumbers 1 -GetPrerequisites"
+      }
+     ],
+     "technique_id": "T1059.001",
+     "technique_name": "PowerShell",
+     "status": "submitted"
+    },
+    {
+     "id": "F9",
+     "title": "Attack-test module run from a root PowerShell session",
+     "what_happened": "At 19:16:36 the user kacim started PowerShell as root with sudo, from the local desktop terminal. The session loaded a test framework module from /root and ran numbered tests until 19:24:36. This process (pid 4421) started all the attack actions of the evening of 2026-11-25. The toolkit download on 2026-11-19 came from an earlier PowerShell session.",
+     "time_utc": "2026-11-25T19:16:36",
+     "confidence": "high",
+     "innocent_explanation": "PowerShell on Linux can be used for normal administration. I drop this: the history shows a module with numbered tests, and its child processes created evil_user and the evil.sh cron job. An authorised security test by the owner is quite possible, but the logs cannot prove permission.",
+     "evidence": [
+      {
+       "call_id": "C014",
+       "quote": "exe=/snap/powershell/456/opt/powershell/pwsh pid=4421 ppid=4420 auid=1000 uid=0 euid=0 tty=pts1"
+      },
+      {
+       "call_id": "C032",
+       "quote": "kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/snap/bin/pwsh"
+      },
+      {
+       "call_id": "C006",
+       "quote": "-TestNumbers 1 -GetPrerequisites"
+      }
+     ],
+     "technique_id": "T1059.001",
+     "technique_name": "PowerShell",
+     "status": "confirmed",
+     "review": {
+      "verdict": "confirm",
+      "reason": "sudo pwsh from kacim's terminal (bash 3702) became root pid 4421 at 19:16:36. The history shows the module import and the numbered tests, and all test actions have parent 4421. T1059.001 is right. Two details: the last visible test is at 19:23:41, and 19:24:36 is only the exit. The text names only the 2026-11-19 download, but the framework module itself was already installed on 2026-11-13. See my lead.",
+      "calls": [
+       "C097",
+       "C099",
+       "C105",
+       "C121",
+       "C128"
+      ]
+     }
+    }
+   ],
+   "review": {
+    "verdict": "confirm",
+    "reason": "sudo pwsh from pts/0 became root pwsh pid 4421 at 19:16:36. The journal shows the session closed at 19:24:36. I counted 12 test runs in the history (lines 21, 23, 25, 27, 29, 32, 35, 37, 38, 39, 41, 42). Audit shows nine test shells under pid 4421 from 19:19:10 to 19:23:41, and exactly nine ip calls, one after each. No test shell ran at 19:18:44, 19:18:58 or 19:19:27. Limit: the history has no times, so the match of the three silent runs to these times is an inference. The two install dates hold. T1059.001 is right. An authorised test stays possible, as the finding says.",
+    "calls": [
+     "C164",
+     "C169",
+     "C174",
+     "C175",
+     "C176",
+     "C182"
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "title": "Test toolkit downloaded from GitHub to /root (2026-11-13 and 2026-11-19)",
+   "what_happened": "The preparation started on 2026-11-13, twelve days before the incident. At 11:10:49 kacim installed PowerShell with sudo, and at 11:14:11 he started it as root (pid 4557). The first history line downloads an install script from raw.githubusercontent.com and runs it directly in memory (IEX of IWR). The history folder was created at 11:18:52. The journal shows the framework code loaded in pid 4557 at 11:19:39. Several later downloads in this session failed with network errors. The install was repeated with -Force, so the module files now in /root have change time 11:53:50. On 2026-11-19 at 18:55:18 another root PowerShell session used wget to download a 168 MB zip from github.com with the test definitions. It was unpacked in /tmp and copied to /root at 19:00:34. The module and the file hello.c from this toolkit were used on 2026-11-25. This is preparation, not an action of the incident evening. The history lines have no times, so their link to 2026-11-13 comes from file times and the journal.",
+   "time_utc": "2026-11-13T11:19:39",
+   "confidence": "high",
+   "innocent_explanation": "A download from GitHub is normal for a developer or a security student. I keep the finding, because these files were used for the attack steps on 2026-11-25. An authorised test is possible.",
+   "evidence": [
+    {
+     "call_id": "C140",
+     "quote": "IEX (IWR 'https://raw.githubusercontent.com/"
+    },
+    {
+     "call_id": "C142",
+     "quote": "kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/usr/bin/snap install powershell --classic"
+    },
+    {
+     "call_id": "C142",
+     "quote": "function Invoke-SetupAtomicRunner {"
+    },
+    {
+     "call_id": "C159",
+     "quote": "size=24258 mtime=2025-09-08T09:44:20Z ctime=2026-11-13T11:53:50Z /root/"
+    },
+    {
+     "call_id": "C089",
+     "quote": "cmd: /usr/bin/wget -c --tries=20 --retry-connrefused https://github.com/"
+    },
+    {
+     "call_id": "C152",
+     "quote": "size=168646411 mtime=2026-11-19T18:58:05Z ctime=2026-11-19T18:58:05Z /root/"
+    }
+   ],
+   "technique_id": "T1105",
+   "technique_name": "Ingress Tool Transfer",
+   "status": "confirmed",
+   "versions": [
+    {
+     "id": "F10",
+     "title": "Test toolkit downloaded from GitHub to /root (six days before)",
+     "what_happened": "On 2026-11-19 at 18:55:18 a root PowerShell session of kacim used wget to download a zip archive from github.com. It unpacked the archive in /tmp and copied it to /root at 19:00:34. The zip (168 MB) is still in /root. The source file hello.c in the toolkit was used on 2026-11-25. This is the preparation, not an action of the incident evening.",
+     "time_utc": "2026-11-19T18:55:18",
+     "confidence": "high",
+     "innocent_explanation": "A download from GitHub is normal for a developer or a security student. I keep the finding, because the files of this archive were used for the attack steps on 2026-11-25. An authorised test is possible.",
+     "evidence": [
+      {
+       "call_id": "C089",
+       "quote": "cmd: /usr/bin/wget -c --tries=20 --retry-connrefused https://github.com/"
+      },
+      {
+       "call_id": "C054",
+       "quote": "size=168646411 mtime=2026-11-19T18:58:05Z ctime=2026-11-19T18:58:05Z /root/"
+      },
+      {
+       "call_id": "C091",
+       "quote": "codeload.github.com\t0\t0\t1795114519\t31536000"
+      }
+     ],
+     "technique_id": "T1105",
+     "technique_name": "Ingress Tool Transfer",
+     "status": "confirmed",
+     "review": {
+      "verdict": "confirm",
+      "reason": "Audit shows wget at 18:55:18, unzip at 19:00:17 and cp at 19:00:34, all from root pwsh 4141. The zip is in /root with 168646411 bytes and time 18:58:05, so the download finished. hello.c has time 19:00:36 and was used on 2026-11-25. T1105 is right. But the finding is incomplete: this zip is only one part of the toolkit. The framework module that ran the tests has ctime 2026-11-13T11:53:50, six days before this download. The preparation started on 2026-11-13. See my lead.",
+      "calls": [
+       "C110",
+       "C118",
+       "C128",
+       "C129",
+       "C134",
+       "C139"
+      ]
+     }
+    }
+   ],
+   "review": {
+    "verdict": "confirm",
+    "reason": "The journal shows the snap install at 11:10:49, root pwsh at 11:14:11, and module files loaded from /root in pid 4557 at 11:19:39 on 2026-11-13. The module files on disk have ctime 11:53:50. On 2026-11-19 root pwsh 4141 ran wget at 18:55:18, unzip at 19:00:17 and cp to /root at 19:00:34. The zip is 168646411 bytes. T1105 is right. Limits: the four errors at 11:24:58, 11:39:43, 11:52:06 and 11:53:15 name no URL, so \"failed downloads\" is an inference. The repeated install with -Force is also an inference. Detail not in the finding: a 40193731-byte master.zip in /root has time 2026-11-13 12:00:34, nine seconds before that session closed. It may be an unfinished first download of the test definitions. This does not change the result.",
+    "calls": [
+     "C170",
+     "C171",
+     "C172",
+     "C173",
+     "C174",
+     "C177",
+     "C179",
+     "C181"
+    ]
+   }
+  }
+ ],
+ "covered": {
+  "logins": "C001",
+  "execution": "C002",
+  "histories": "C003",
+  "accounts": "C004",
+  "ram_processes": "C005",
+  "ram_shell": "C010",
+  "timeline": "C011",
+  "privileged_files": "C021",
+  "temp_files": "C022",
+  "scheduled": "C023",
+  "ssh": "C030",
+  "journal": "C032",
+  "ram_network": "C037",
+  "ram_kernel": "C039",
+  "ram_injection": "C040 (failed)",
+  "services": "C052"
+ },
+ "histories": {
+  "/home/etudiant/.bash_history": true,
+  "/home/kacim/.bash_history": true,
+  "/home/kacim/.lesshst": true,
+  "/home/kacim/.local/share/nano/search_history": true,
+  "/root/.lesshst": true,
+  "/root/.local/share/nano/search_history": true,
+  "/root/.local/share/powershell/PSReadLine/ConsoleHost_history.txt": true
+ },
+ "refused": [],
+ "closed": {
+  "1_investigate": "C096",
+  "2_review": "C139",
+  "3_answer_review": "C163",
+  "4_final_review": "C182"
+ },
+ "summary": "STORY (UTC). Preparation: on 2026-11-13 at 11:10:49 the user kacim installed PowerShell with sudo. At 11:14:11 he started it as root. A GitHub install script was run in memory and the test framework was loaded at 11:19:39. After failed downloads it was installed again at 11:53:50. On 2026-11-19 at 18:55:18 a 168 MB zip with the test definitions was downloaded with wget and copied to /root. Incident on 2026-11-25: 19:16:36 root PowerShell (pid 4421) from kacim's local desktop terminal; 19:18:44 and 19:18:58 two test runs without any command; 19:19:10 root authorized_keys rewritten, no key added; 19:19:27 a third test run without any command; 19:19:41 root cron job for /tmp/evil.sh; 19:20:03 setuid-root /tmp/hello built and run; 19:20:50 file time set to 1970; 19:21:01 root bash history deleted; 19:23:04 logged-in users listed; 19:23:10 process list saved in /tmp/loot.txt; 19:23:28 evil_user created; 19:23:41 bash history overwritten; 19:24:36 session closed.\n\nPERSISTENCE. Two things are still on the disk. (1) The root cron job runs /tmp/evil.sh every minute. Every start failed because the file does not exist, but anybody who can create this file gets root. (2) The account evil_user has a locked password and no sudo rights, and no use of it was seen. The authorized_keys file gives no access. Remove the cron job and the account.\n\nIS THE ATTACKER STILL ACTIVE? No sign of it. The session ended at 19:24:36, before the RAM image. RAM shows no open SSH connection, and there was no SSH login after the 19:09 boot. The cron job is still active and started again after the boot on 2026-11-26. No sign that data was sent out.\n\nWHO. The pattern is a known attack-test framework used from the owner's own account and desktop. An authorised test is quite possible. The logs cannot prove permission or which person was at the keyboard. The disabled SSH second factor (2026-11-20) and the new SSH key of kacim should be checked with the owner.\n\nLIMITS. auditd, the journal and the other logs agree and were not wiped. The disk is not the state of the incident: the host was booted again on 2026-11-26, and /tmp was emptied, so the /tmp files are proven by RAM and audit only. Root's old bash history is lost. The PowerShell history has no times, so matching its lines to times is an inference. The reason why three test runs did nothing is not recorded; skipped tests are the best explanation. The RAM checks malfind and lsmod failed, so injected code cannot be excluded. The other kernel checks were clean.\n\nREVIEW. All ten findings were confirmed by the reviewer, none was rejected or downgraded. Both reviewer leads (L7, L8) are closed. F6, F9 and F10 were corrected with the new facts. No new technique was added.",
+ "review_summary": "Second review. I checked the three revised findings F6, F9 and F10 with my own tool calls. All three are confirmed. F6: root's authorized_keys was rewritten at 19:19:10, 1 byte, no key added, no working access. F9: 12 test runs in the history, nine executed a command (nine test shells and nine ip calls in audit). The times of the three silent runs are an inference. F10: the module was loaded in root pwsh on 2026-11-13 at 11:19:39, and the test definitions were downloaded on 2026-11-19. The failed downloads and the repeated install are inferences, because the errors name no URL. Extra detail: a 40193731-byte master.zip in /root dated 2026-11-13 12:00:34 may be an unfinished first download. No new leads were opened, as asked. An authorised test by the owner cannot be excluded."
+}

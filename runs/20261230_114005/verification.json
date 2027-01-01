@@ -1,0 +1,242 @@
+{
+ "log_not_changed": true,
+ "outputs_not_changed": true,
+ "ram_read_again": false,
+ "findings": [
+  {
+   "id": "F1",
+   "technique_id": "T1053.003",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: sh -c crontab -l > /tmp/notevil; echo \"* * * * * /tmp/evil.sh\" > /tmp/persistevil && crontab /tmp/persistevil",
+     "found_again": true
+    },
+    {
+     "call_id": "C025",
+     "quote": "* * * * * /tmp/evil.sh",
+     "found_again": true
+    },
+    {
+     "call_id": "C035",
+     "quote": "crontab[4549]: (root) REPLACE (root)",
+     "found_again": true
+    },
+    {
+     "call_id": "C019",
+     "quote": "2026-11-26T18:31:01Z | execve success=no exit=-2 key=exec_trace exe=/usr/bin/dash pid=4389 ppid=4388 auid=0 uid=0 euid=0 tty=(none) | cmd: /bin/sh -c /tmp/evil.sh",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "technique_id": "T1136.001",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C015",
+     "quote": "cmd: useradd -M -N -r -s /bin/bash -c evil_account evil_user",
+     "found_again": true
+    },
+    {
+     "call_id": "C004",
+     "quote": "evil_user:x:995:100:evil_account:/home/evil_user:/bin/bash",
+     "found_again": true
+    },
+    {
+     "call_id": "C035",
+     "quote": "useradd[4704]: new user: name=evil_user, UID=995, GID=100, home=/home/evil_user, shell=/bin/bash, from=/dev/pts/1",
+     "found_again": true
+    },
+    {
+     "call_id": "C027",
+     "quote": "evil_user:!:20782::::::",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "technique_id": "T1548.001",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: chmod u+s /tmp/hello",
+     "found_again": true
+    },
+    {
+     "call_id": "C017",
+     "quote": "cmd: /tmp/hello | paths: /tmp/hello(NORMAL,mode=0104755)",
+     "found_again": true
+    },
+    {
+     "call_id": "C036",
+     "quote": "-rwsr-xr-x\t2026-11-25 19:20:03.000000 UTC\t2026-11-25 19:20:03.000000 UTC\t2026-11-25 19:20:03.000000 UTC\t/tmp/hello\t16000",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "technique_id": "T1070.003",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: rm /root/.bash_history",
+     "found_again": true
+    },
+    {
+     "call_id": "C015",
+     "quote": "cmd: sh -c echo \"\" > ~/.bash_history",
+     "found_again": true
+    },
+    {
+     "call_id": "C003",
+     "quote": "size=1 mtime=2026-11-25T19:23:41Z ctime=2026-11-25T19:23:41Z /root/.bash_history",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "technique_id": "T1070.006",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C017",
+     "quote": "cmd: touch -m -t 197001010000.00 /tmp/",
+     "found_again": true
+    },
+    {
+     "call_id": "C036",
+     "quote": "2026-11-25 19:20:50.000000 UTC\t1970-01-01 00:00:00.000000 UTC\t2026-11-25 19:20:50.000000 UTC\t/tmp/",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F6",
+   "technique_id": "T1098.004",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C144",
+     "quote": "echo \"$ssh_authorized_keys\" > ~/.ssh/authorized_keys; fi;",
+     "found_again": true
+    },
+    {
+     "call_id": "C145",
+     "quote": "2026-11-25T19:19:10Z mtime -rw-r--r-- size=1 /root/.ssh/authorized_keys",
+     "found_again": true
+    },
+    {
+     "call_id": "C036",
+     "quote": "2026-11-25 19:19:10.000000 UTC\t/root/.ssh/authorized_keys\t1",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F7",
+   "technique_id": "T1057",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C015",
+     "quote": "cmd: sh -c ps >> /tmp/loot.txt; ps aux >> /tmp/loot.txt",
+     "found_again": true
+    },
+    {
+     "call_id": "C036",
+     "quote": "2026-11-25 19:23:10.000000 UTC\t/tmp/loot.txt\t38839",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F8",
+   "technique_id": "T1033",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C015",
+     "quote": "ppid=4421 auid=1000 uid=0 euid=0 tty=pts1 | cmd: sh -c users; w; who",
+     "found_again": true
+    },
+    {
+     "call_id": "C015",
+     "quote": "cmd: users | paths: /usr/bin/users(NORMAL,mode=0100755)",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F9",
+   "technique_id": "T1059.001",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C144",
+     "quote": "exe=/snap/powershell/456/opt/powershell/pwsh pid=4421 ppid=4420 auid=1000 uid=0 euid=0 tty=pts1",
+     "found_again": true
+    },
+    {
+     "call_id": "C146",
+     "quote": "kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/snap/bin/pwsh",
+     "found_again": true
+    },
+    {
+     "call_id": "C140",
+     "quote": "-TestNumbers 1 -GetPrerequisites",
+     "found_again": true
+    },
+    {
+     "call_id": "C162",
+     "quote": "cmd: bash -c useradd -M -N -r -s /bin/bash -c evil_account evil_user",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "technique_id": "T1105",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C140",
+     "quote": "IEX (IWR 'https://raw.githubusercontent.com/",
+     "found_again": true
+    },
+    {
+     "call_id": "C142",
+     "quote": "kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/usr/bin/snap install powershell --classic",
+     "found_again": true
+    },
+    {
+     "call_id": "C142",
+     "quote": "function Invoke-SetupAtomicRunner {",
+     "found_again": true
+    },
+    {
+     "call_id": "C159",
+     "quote": "size=24258 mtime=2025-09-08T09:44:20Z ctime=2026-11-13T11:53:50Z /root/",
+     "found_again": true
+    },
+    {
+     "call_id": "C089",
+     "quote": "cmd: /usr/bin/wget -c --tries=20 --retry-connrefused https://github.com/",
+     "found_again": true
+    },
+    {
+     "call_id": "C152",
+     "quote": "size=168646411 mtime=2026-11-19T18:58:05Z ctime=2026-11-19T18:58:05Z /root/",
+     "found_again": true
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+ "note": "Runs 1 to 5 were made with earlier versions of the agent, on the same machine. Same 12 real actions for all.",
+ "columns": [
+  "Run",
+  "How it worked",
+  "Real actions found (of 12)",
+  "Findings that are correct",
+  "Invented quotes"
+ ],
+ "rows": [
+  [
+   "1",
+   "Script chose the data, AI read it",
+   "92%",
+   "79%",
+   "0 of 32"
+  ],
+  [
+   "2",
+   "Script chose the data, AI read it",
+   "100%",
+   "100%",
+   "0 of 30"
+  ],
+  [
+   "3",
+   "AI alone",
+   "75%",
+   "90%",
+   "0 of 28"
+  ],
+  [
+   "4",
+   "AI alone",
+   "58%",
+   "88%",
+   "0 of 17"
+  ],
+  [
+   "5",
+   "AI alone, stronger model",
+   "100%",
+   "92%",
+   "0 of 43"
+  ]
+ ]
+}

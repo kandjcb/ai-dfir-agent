@@ -1,0 +1,25 @@
+{
+ "state": "done",
+ "pid": 5121,
+ "time": "2026-12-30T17:25:12Z",
+ "items": [
+  {
+   "name": "Disk",
+   "file": "ubuntu_evidence.E01",
+   "kind": "MD5",
+   "expected": "de2da5528a5d414afd7e199e47d510dd",
+   "actual": "de2da5528a5d414afd7e199e47d510dd",
+   "same": true,
+   "note": ""
+  },
+  {
+   "name": "RAM",
+   "file": "ubuntu_memory.lime",
+   "kind": "SHA-256",
+   "expected": "5d648ab1f17b8f0cbbba9ed950d76b59bdfca21c1beb9ce19c5baf7c17782791",
+   "actual": "5d648ab1f17b8f0cbbba9ed950d76b59bdfca21c1beb9ce19c5baf7c17782791",
+   "same": true,
+   "note": ""
+  }
+ ]
+}

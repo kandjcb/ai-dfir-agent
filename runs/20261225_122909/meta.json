@@ -1,0 +1,139 @@
+{
+ "model": "claude-opus-5-6",
+ "effort": "high",
+ "started": "2026-12-25T17:29:09Z",
+ "phases": [
+  {
+   "phase": "1_investigate",
+   "turns": 129,
+   "cost_usd": 3.1286304,
+   "seconds": 1637,
+   "result": "success",
+   "session": "3108ba6c-0e58-4d50-9271-ca57dca69f17",
+   "tools": [
+    "mcp__dfir__attack_lookup",
+    "mcp__dfir__audit_search",
+    "mcp__dfir__case_status",
+    "mcp__dfir__close_lead",
+    "mcp__dfir__decode",
+    "mcp__dfir__file_info",
+    "mcp__dfir__file_strings",
+    "mcp__dfir__file_timeline",
+    "mcp__dfir__find_files",
+    "mcp__dfir__finish",
+    "mcp__dfir__journal_search",
+    "mcp__dfir__list_dir",
+    "mcp__dfir__list_histories",
+    "mcp__dfir__login_history",
+    "mcp__dfir__memory",
+    "mcp__dfir__more_output",
+    "mcp__dfir__open_lead",
+    "mcp__dfir__read_file",
+    "mcp__dfir__search_text",
+    "mcp__dfir__submit_finding",
+    "mcp__dfir__update_finding"
+   ],
+   "models": [
+    "claude-opus-5-6"
+   ]
+  },
+  {
+   "phase": "2_review",
+   "turns": 78,
+   "cost_usd": 2.2019680000000004,
+   "seconds": 205,
+   "result": "success",
+   "session": "e3d96a13-7939-4767-997c-bad1bddbcdd4",
+   "tools": [
+    "mcp__dfir__attack_lookup",
+    "mcp__dfir__audit_search",
+    "mcp__dfir__case_status",
+    "mcp__dfir__decode",
+    "mcp__dfir__file_info",
+    "mcp__dfir__file_strings",
+    "mcp__dfir__file_timeline",
+    "mcp__dfir__find_files",
+    "mcp__dfir__finish",
+    "mcp__dfir__journal_search",
+    "mcp__dfir__list_dir",
+    "mcp__dfir__list_histories",
+    "mcp__dfir__login_history",
+    "mcp__dfir__memory",
+    "mcp__dfir__more_output",
+    "mcp__dfir__open_lead",
+    "mcp__dfir__read_file",
+    "mcp__dfir__review_finding",
+    "mcp__dfir__search_text"
+   ],
+   "models": [
+    "claude-opus-5-6"
+   ]
+  },
+  {
+   "phase": "3_answer_review",
+   "turns": 84,
+   "cost_usd": 2.9464536000000003,
+   "seconds": 206,
+   "result": "success",
+   "session": "8ebb25c0-3808-46fe-ada4-48a3ff9ab1d1",
+   "tools": [
+    "mcp__dfir__attack_lookup",
+    "mcp__dfir__audit_search",
+    "mcp__dfir__case_status",
+    "mcp__dfir__close_lead",
+    "mcp__dfir__decode",
+    "mcp__dfir__file_info",
+    "mcp__dfir__file_strings",
+    "mcp__dfir__file_timeline",
+    "mcp__dfir__find_files",
+    "mcp__dfir__finish",
+    "mcp__dfir__journal_search",
+    "mcp__dfir__list_dir",
+    "mcp__dfir__list_histories",
+    "mcp__dfir__login_history",
+    "mcp__dfir__memory",
+    "mcp__dfir__more_output",
+    "mcp__dfir__open_lead",
+    "mcp__dfir__read_file",
+    "mcp__dfir__search_text",
+    "mcp__dfir__submit_finding",
+    "mcp__dfir__update_finding"
+   ],
+   "models": [
+    "claude-opus-5-6"
+   ]
+  },
+  {
+   "phase": "4_final_review",
+   "turns": 24,
+   "cost_usd": 0.6568569999999999,
+   "seconds": 52,
+   "result": "success",
+   "session": "e335c6b7-22f8-404b-9f9c-e7e6d6dcad60",
+   "tools": [
+    "mcp__dfir__attack_lookup",
+    "mcp__dfir__audit_search",
+    "mcp__dfir__case_status",
+    "mcp__dfir__decode",
+    "mcp__dfir__file_info",
+    "mcp__dfir__file_strings",
+    "mcp__dfir__file_timeline",
+    "mcp__dfir__find_files",
+    "mcp__dfir__finish",
+    "mcp__dfir__journal_search",
+    "mcp__dfir__list_dir",
+    "mcp__dfir__list_histories",
+    "mcp__dfir__login_history",
+    "mcp__dfir__memory",
+    "mcp__dfir__more_output",
+    "mcp__dfir__open_lead",
+    "mcp__dfir__read_file",
+    "mcp__dfir__review_finding",
+    "mcp__dfir__search_text"
+   ],
+   "models": [
+    "claude-opus-5-6"
+   ]
+  }
+ ]
+}

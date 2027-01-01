@@ -1,0 +1,85 @@
+{
+ "name": "agent-dfir 20261225_122909",
+ "domain": "enterprise-attack",
+ "versions": {
+  "layer": "4.5",
+  "attack": "20"
+ },
+ "description": "Techniques found by the AI agent",
+ "techniques": [
+  {
+   "techniqueID": "T1053.003",
+   "color": "#b3322b",
+   "comment": "Root crontab replaced with a job that runs /tmp/evil.sh every minute",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1136.001",
+   "color": "#b3322b",
+   "comment": "Local account evil_user created with a login shell",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1548.001",
+   "color": "#b3322b",
+   "comment": "Setuid root program compiled in /tmp and executed",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1070.003",
+   "color": "#b3322b",
+   "comment": "Root shell history deleted, then overwritten",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1070.006",
+   "color": "#b3322b",
+   "comment": "Modification time of a file in /tmp set back to 1970",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1098.004",
+   "color": "#b3322b",
+   "comment": "Root authorized_keys rewritten, but no key was added",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1057",
+   "color": "#b3322b",
+   "comment": "Process list collected into /tmp/loot.txt",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1033",
+   "color": "#e08a2e",
+   "comment": "Logged-in users listed with users, w and who",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1105",
+   "color": "#f0cf65",
+   "comment": "Background: test toolkit downloaded from GitHub on 2026-11-13 and 2026-11-19",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1059.001",
+   "color": "#b3322b",
+   "comment": "Root PowerShell session used to run all actions of the incident",
+   "enabled": true
+  }
+ ],
+ "legendItems": [
+  {
+   "label": "high confidence",
+   "color": "#b3322b"
+  },
+  {
+   "label": "medium confidence",
+   "color": "#e08a2e"
+  },
+  {
+   "label": "low confidence",
+   "color": "#f0cf65"
+  }
+ ]
+}

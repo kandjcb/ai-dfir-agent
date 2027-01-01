@@ -1,0 +1,247 @@
+{
+ "log_not_changed": true,
+ "outputs_not_changed": true,
+ "ram_read_again": false,
+ "findings": [
+  {
+   "id": "F1",
+   "technique_id": "T1053.003",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C030",
+     "quote": "cmd: sh -c crontab -l > /tmp/notevil; echo \"* * * * * /tmp/evil.sh\" > /tmp/persistevil && crontab /tmp/persistevil",
+     "found_again": true
+    },
+    {
+     "call_id": "C021",
+     "quote": "* * * * * /tmp/evil.sh",
+     "found_again": true
+    },
+    {
+     "call_id": "C032",
+     "quote": "2026-11-25T19:20:01+00:00 elafi CRON[4564]: (root) CMD (/tmp/evil.sh)",
+     "found_again": true
+    },
+    {
+     "call_id": "C030",
+     "quote": "audit(1795634401.872:2027) 2026-11-25T19:20:01Z | execve success=no exit=-2",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "technique_id": "T1136.001",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C020",
+     "quote": "cmd: useradd -M -N -r -s /bin/bash -c evil_account evil_user",
+     "found_again": true
+    },
+    {
+     "call_id": "C004",
+     "quote": "evil_user:x:995:100:evil_account:/home/evil_user:/bin/bash",
+     "found_again": true
+    },
+    {
+     "call_id": "C032",
+     "quote": "useradd[4704]: new user: name=evil_user, UID=995, GID=100, home=/home/evil_user, shell=/bin/bash, from=/dev/pts/1",
+     "found_again": true
+    },
+    {
+     "call_id": "C046",
+     "quote": "evil_user:!:20782::::::",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "technique_id": "T1548.001",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C090",
+     "quote": "cmd: chmod u+s /tmp/hello",
+     "found_again": true
+    },
+    {
+     "call_id": "C090",
+     "quote": "cmd: /tmp/hello | paths: /tmp/hello(NORMAL,mode=0104755)",
+     "found_again": true
+    },
+    {
+     "call_id": "C031",
+     "quote": "-rwsr-xr-x\t2026-11-25 19:20:03.000000 UTC\t2026-11-25 19:20:03.000000 UTC\t2026-11-25 19:20:03.000000 UTC\t/tmp/hello\t16000",
+     "found_again": true
+    },
+    {
+     "call_id": "C074",
+     "quote": "printf(\"Hello\\n\");",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "technique_id": "T1070.003",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C020",
+     "quote": "cmd: rm /root/.bash_history",
+     "found_again": true
+    },
+    {
+     "call_id": "C020",
+     "quote": "cmd: sh -c echo \"\" > ~/.bash_history",
+     "found_again": true
+    },
+    {
+     "call_id": "C002",
+     "quote": "size=1 mtime=2026-11-25T19:23:41Z ctime=2026-11-25T19:23:41Z /root/.bash_history",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "technique_id": "T1070.006",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C020",
+     "quote": "cmd: touch -m -t 197001010000.00 /tmp/",
+     "found_again": true
+    },
+    {
+     "call_id": "C031",
+     "quote": "2026-11-25 19:20:50.000000 UTC\t1970-01-01 00:00:00.000000 UTC\t2026-11-25 19:20:50.000000 UTC",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F6",
+   "technique_id": "T1098.004",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C019",
+     "quote": "ssh_authorized_keys=$(cat ~/.ssh/authorized_keys); echo \"$ssh_authorized_keys\" > ~/.ssh/authorized_keys; fi;",
+     "found_again": true
+    },
+    {
+     "call_id": "C022",
+     "quote": "size=1 mtime=2026-11-25T19:19:10Z ctime=2026-11-25T19:19:10Z /root/.ssh/authorized_keys",
+     "found_again": true
+    },
+    {
+     "call_id": "C022",
+     "quote": "type=data/text first_bytes=0a",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F7",
+   "technique_id": "T1057",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C020",
+     "quote": "cmd: sh -c ps >> /tmp/loot.txt; ps aux >> /tmp/loot.txt",
+     "found_again": true
+    },
+    {
+     "call_id": "C031",
+     "quote": "2026-11-25 19:23:10.000000 UTC\t2026-11-25 19:23:10.000000 UTC\t2026-11-25 19:23:10.000000 UTC\t/tmp/loot.txt\t38839",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F8",
+   "technique_id": "T1033",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C020",
+     "quote": "cmd: sh -c users; w; who",
+     "found_again": true
+    },
+    {
+     "call_id": "C020",
+     "quote": "exe=/usr/bin/who pid=4682 ppid=4678 auid=1000 uid=0",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F9",
+   "technique_id": "T1105",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C174",
+     "quote": "cmd: /usr/bin/wget -c --tries=20 --retry-connrefused https://github.com/",
+     "found_again": true
+    },
+    {
+     "call_id": "C189",
+     "quote": "size=168646411 mtime=2026-11-19T18:58:05Z",
+     "found_again": true
+    },
+    {
+     "call_id": "C189",
+     "quote": "size=40193731 mtime=2026-11-13T12:00:34Z",
+     "found_again": true
+    },
+    {
+     "call_id": "C186",
+     "quote": "2026-11-13T11:24:58+00:00 elafi powershell[4557]: (7.6.9:C:80) [Command_Health:ExecutePipeline.Exception.Warning] Error Message = One or more errors occurred.",
+     "found_again": true
+    },
+    {
+     "call_id": "C185",
+     "quote": "/src/hello.c /tmp/hello.c; chown root /tmp/hello.c; make /tmp/hello",
+     "found_again": true
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "technique_id": "T1059.001",
+   "verified": true,
+   "evidence": [
+    {
+     "call_id": "C157",
+     "quote": "cmd: /snap/powershell/456/opt/powershell/pwsh",
+     "found_again": true
+    },
+    {
+     "call_id": "C155",
+     "quote": "2026-11-25T19:16:36+00:00 elafi sudo[4419]:    kacim : TTY=pts/0 ; PWD=/home/kacim ; USER=root ; COMMAND=/snap/bin/pwsh",
+     "found_again": true
+    },
+    {
+     "call_id": "C170",
+     "quote": "PowerShell console is ready for user input",
+     "found_again": true
+    },
+    {
+     "call_id": "C185",
+     "quote": "exe=/usr/bin/dash pid=4546 ppid=4421 auid=1000 uid=0",
+     "found_again": true
+    },
+    {
+     "call_id": "C155",
+     "quote": "2026-11-25T19:24:36+00:00 elafi sudo[4419]: pam_unix(sudo:session): session closed for user root",
+     "found_again": true
+    }
+   ]
+  }
+ ]
+}
